@@ -49,6 +49,7 @@ do $$begin
 end $$;
 reset role;
 \ir ../migrations/20261214170906_assignments.sql
+\ir ../migrations/20261214182654_guided_projects.sql
 \ir assignment-checks.sql
 rollback;
 \echo 'PASS private enrollment database checks (rolled back fixtures)'

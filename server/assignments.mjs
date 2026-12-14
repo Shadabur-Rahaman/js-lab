@@ -10,8 +10,14 @@ async function rows(query){
 export function visible(a,m){
  return m.role==='admin'||(a.state==='published'&&(!a.audience||a.audience.includes(m.id)))
 }
-export function studentView({id,brief,revision,files,released,solution}){
- return {id,brief,revision,files,...(released?{solution}:{})}
+export const available=b=>(b.steps||[]).filter(s=>!s.extension||s.unlocked)
+export function studentView({id,brief,revision,files,released,solution},attempted=false){
+ const steps=available(brief)
+ return {id,brief:{...brief,steps},revision,files:files.filter(f=>!f.step||steps.some(s=>s.id===f.step)),...(released&&attempted?{solution}:{})}
+}
+function cleanWork(w){
+ const clean=r=>r&&({feedback:r.feedback,retry:r.retry,good:r.good,improve:r.improve,suggestions:r.suggestions,practice:r.practice,file:r.file,at:r.at})
+ return {...w,attempts:w.attempts.map(({sent,file,repo,demo,review,reviewed,history})=>({sent,file,repo,demo,review:clean(review),reviewed,history:history?.map(clean)}))}
 }
 export function link(value,repo=false){
  if(!value)return ''
@@ -23,6 +29,7 @@ export function link(value,repo=false){
 }
 export function validateUpload(name,bytes,admin){
  const {ext}=fileInfo(name,bytes.length,'',8388608)
+ if(['jpg','jpeg','png'].includes(ext)){validateBytes(bytes,ext);return ext}
  check(ext==='zip'||admin&&ext==='pdf')
  validateBytes(bytes,ext)
  if(ext==='pdf')check(new TextDecoder().decode(bytes.slice(-1024)).includes('%%EOF'))
@@ -61,7 +68,7 @@ export async function assignments(req,db,m){
   const id=url.searchParams.get('id'),key=url.searchParams.get('file')
   const a=await rows(db.from('assignments').select('*').eq('id',id).maybeSingle())
   if(!a||!visible(a,m))throw new AccessError('not_found',404)
-  const file=[...a.files,...(await getWork([id])).flatMap(w=>w.attempts.map(t=>t.file))].find(f=>f&&f.key===key)
+  const file=[...(admin?a.files:studentView(a).files),...(await getWork([id])).flatMap(w=>w.attempts.flatMap(t=>[t.file,t.review?.file,...(t.history||[]).map(h=>h.file)]))].find(f=>f&&f.key===key)
   if(!file)throw new AccessError('not_found',404)
   const blob=await rows(store.download(file.key))
   return new Response(blob,{headers:{'Content-Type':'application/octet-stream','Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(file.name)}})
@@ -81,22 +88,28 @@ export async function assignments(req,db,m){
   let q=db.from('assignments').select('*').order('created_at',{ascending:false})
   if(!admin)q=q.eq('state','published')
   const items=(await rows(q)).filter(a=>visible(a,m))
-  return Response.json({items:admin?items:items.map(studentView),work:await getWork(items.map(a=>a.id)),students:admin?await rows(db.from('student_enrollments').select('id,name,email,status').eq('role','student').order('name')):[]})
+  const work=(await getWork(items.map(a=>a.id))).map(cleanWork)
+  if(!admin)for(const w of work){const ids=available(items.find(a=>a.id===w.assignment).brief).map(s=>s.id);w.done=w.done.filter(id=>ids.includes(id));if(!ids.includes(w.current_step))w.current_step=null}
+  return Response.json({items:items.map(({previous_brief,...a})=>admin?a:studentView(a,work.some(w=>w.assignment===a.id&&w.attempts.length>0))),work,students:admin?await rows(db.from('student_enrollments').select('id,name,email,status').eq('role','student').order('name')):[]})
  }
  const a=cmd==='create'?null:await rows(db.from('assignments').select('*').eq('id',id).maybeSingle())
  if(cmd!=='create'&&(!a||!visible(a,m)))throw new AccessError('not_found',404)
  const p={id,revision,version}
  let action=cmd,file
  if(bytes){
-  check(admin?cmd==='attach':cmd==='submit')
+  check(admin?['attach','review'].includes(cmd):cmd==='submit')
   let ext
   try{ext=validateUpload(name,bytes,admin)}catch{check(false)}
-  file={name,key:m.id+'/'+crypto.randomUUID()+'.'+ext}
+  if(cmd==='attach'&&body.step)check(a.brief.steps.some(s=>s.id===body.step))
+  file={name,step:cmd==='attach'?body.step:undefined,key:m.id+'/'+crypto.randomUUID()+'.'+ext}
  }
  if(admin&&['create','save','attach'].includes(cmd)){
   const {brief,audience,solution,state,released}=cmd==='attach'?a:body
-  check(brief&&typeof brief.title==='string'&&brief.title.trim()&&brief.title.length<=180&&Number.isInteger(brief.marks)&&brief.marks>0&&brief.marks<=100000)
-  check(Object.entries(brief).every(([k,v])=>k==='marks'||typeof v==='string')&&(!brief.deadline||Number.isFinite(Date.parse(brief.deadline)))&&typeof solution==='string')
+  check(brief&&typeof brief.title==='string'&&brief.title.trim()&&brief.title.length<=180&&typeof solution==='string')
+  check(Array.isArray(brief.steps)&&brief.steps.length<=100&&new Set(brief.steps.map(s=>s.id)).size===brief.steps.length)
+  check(Object.entries(brief).every(([k,v])=>k==='steps'||typeof v==='string')&&brief.steps.every(s=>typeof s.title==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(s.id)&&Object.entries(s).every(([k,v])=>['extension','unlocked'].includes(k)?typeof v==='boolean':typeof v==='string')))
+  if(state==='published'&&cmd!=='create')check(brief.steps.some(s=>!s.extension)&&brief.steps.every(s=>s.title.trim())&&(audience===null||audience?.length))
+  for(const k of ['deadline','marks','duration','rubric','solution'])delete brief[k]
   check(audience===null||Array.isArray(audience)&&audience.every(x=>typeof x==='string'))
   if(cmd!=='create')check(['draft','published','archived'].includes(state)&&typeof released==='boolean')
   const source=cmd==='create'&&body.copy?await rows(db.from('assignments').select('files').eq('id',body.copy).single()):a
@@ -106,22 +119,31 @@ export async function assignments(req,db,m){
   Object.assign(p,{brief,audience,solution,state,released,files})
   if(cmd==='attach')action='save'
  }else if(!admin&&cmd==='progress'){
-  check(Array.isArray(body.done)&&body.done.length<=100&&body.done.every(x=>a.brief.milestones.split('\n').includes(x)))
+  const ids=available(a.brief).map(s=>s.id)
+  check(ids.includes(body.current))
+  p.current=body.current
+  check(Array.isArray(body.done)&&body.done.length<=100&&body.done.every(x=>ids.includes(x)))
   p.done=body.done
  }else if(!admin&&cmd==='submit'){
   const repo=link(body.repo,true),demo=link(body.demo)
-  check(repo||demo||file)
+  check(repo||demo||file||body.request===true)
   p.submission={repo,demo,file}
  }else if(admin&&cmd==='review'){
-  const {student,score,feedback,retry}=body
-  check(Number.isInteger(score)&&score>=0&&score<=a.brief.marks&&typeof feedback==='string'&&feedback.length<=5000&&typeof retry==='boolean')
-  Object.assign(p,{student,score,review:{score,feedback,retry}})
+  const {student,retry,good='',improve='',suggestions='',practice=''}=body
+  check([good,improve,suggestions,practice].every(v=>typeof v==='string'&&v.length<=1500)&&typeof retry==='boolean')
+  Object.assign(p,{student,review:{good,improve,suggestions,practice,retry,file}})
  }else throw new AccessError('forbidden')
+ if(file&&cmd!=='attach'){
+  const prior=(await getWork([id])).find(w=>w.student===(admin?p.student:m.id))
+  check((prior?.revision||1)===version)
+  if(admin)check(prior?.attempts.length)
+  else check(!prior?.attempts.length||prior.attempts.at(-1).review?.retry)
+ }
  if(file)await rows(store.upload(file.key,bytes,{contentType:'application/octet-stream'}))
  const {data,error}=await db.rpc('project_command',{actor:m.id,cmd:action,payload:p})
  if(error){
   if(file&&['40001','42501','22023'].includes(error.code))await store.remove([file.key])
-  return Response.json({error:error.message==='marks_locked'?'Maximum marks are locked after submission.':'Work changed or access denied. Refresh before trying again.'},{status:409})
+  return Response.json({error:'Work changed or access denied. Refresh before trying again.'},{status:409})
  }
  return Response.json({id:data})
 }

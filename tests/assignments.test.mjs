@@ -10,11 +10,15 @@ test('assignment distribution and solution release',()=>{
  for(const state of ['archived','draft'])assert.equal(visible({...a,state},m),false)
  assert.equal(visible({...a,audience:null},m),true)
  assert.ok(!('solution' in studentView(a))&&!('audience' in studentView(a)))
- assert.equal(studentView({...a,released:true}).solution,'hidden')
+ assert.equal(studentView({...a,released:true}).solution,undefined)
+ assert.equal(studentView({...a,released:true},true).solution,'hidden')
+ const gated=studentView({...a,brief:{steps:[{id:'locked',extension:true}]},files:[{step:'locked'}]})
+ assert.deepEqual(gated.files,[])
+ assert.deepEqual(gated.brief.steps,[])
 })
 test('student list and file retrieval isolate attempts',async()=>{
  const db={storage:{from:()=>({download:key=>({data:key})})},from(table){
- let data=table==='assignments'?[a]:['other','s'].map(student=>({assignment:'a',student,attempts:[{file:{name:'x.zip',key:student}}]}))
+ let data=table==='assignments'?[a]:['other','s'].map(student=>({assignment:'a',student,done:[],attempts:[{file:{name:'x.zip',key:student}}]}))
  return {select(){return this},order(){return this},eq(k,v){data=data.filter(x=>x[k]===v);return this},in(){return this},maybeSingle(){return {data:data[0]}},then(resolve){resolve({data})}}
  }}
  const req=(cmd)=>new Request('https://example.org/api/assignments',{method:'POST',body:JSON.stringify({cmd,id:'a'})})

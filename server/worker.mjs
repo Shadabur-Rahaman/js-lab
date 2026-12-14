@@ -1,3 +1,4 @@
+import {assignments} from './assignments.mjs';
 import {createClient} from '@supabase/supabase-js';
 import {AccessError,configuration,verifyIdentity,fetchMetadata,csrf,jsonBody,secured,denial,denialDiagnostic} from './access.mjs';
 import {resourceAction,uploadBytes,downloadFile} from './resources.mjs';
@@ -26,7 +27,8 @@ export function createHandler(overrides={}) {
     return secured(new Response(null,{status:303,headers:{Location:url.pathname+url.search}}));
    }
    let result;
-   if(url.pathname==='/api/session' && request.method==='GET') {
+   if(url.pathname==='/api/assignments')result=await assignments(request,db,member);
+   else if(url.pathname==='/api/session' && request.method==='GET') {
     const token=request.headers.get('cookie')?.match(/(?:^|;\s*)__Host-jslab-csrf=([a-f0-9]{64})(?:;|$)/)?.[1] || [...crypto.getRandomValues(new Uint8Array(32))].map(n=>n.toString(16).padStart(2,'0')).join('');
     result=Response.json({...permission,csrf:token},{headers:{'Set-Cookie':`__Host-jslab-csrf=${token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=86400`}});
    } else if(url.pathname==='/api/students' && request.method==='POST') {

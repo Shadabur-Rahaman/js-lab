@@ -48,5 +48,7 @@ do $$begin
  begin perform public.enrollment_command('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','list');raise exception 'RPC callable by student';exception when insufficient_privilege then null;end;
 end $$;
 reset role;
+\ir ../migrations/20261214170906_assignments.sql
+\ir assignment-checks.sql
 rollback;
 \echo 'PASS private enrollment database checks (rolled back fixtures)'

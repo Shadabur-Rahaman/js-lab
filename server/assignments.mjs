@@ -100,9 +100,11 @@ export async function assignments(req,db,m){
   check(admin?['attach','review'].includes(cmd):cmd==='submit')
   let ext
   try{ext=validateUpload(name,bytes,admin)}catch{check(false)}
+  if(cmd==='attach'&&body.kit)check(ext==='zip'&&!body.step)
   if(cmd==='attach'&&body.step)check(a.brief.steps.some(s=>s.id===body.step))
-  file={name,step:cmd==='attach'?body.step:undefined,key:m.id+'/'+crypto.randomUUID()+'.'+ext}
+  file={name,...(cmd==='attach'&&body.kit?{kit:true}:{}),step:cmd==='attach'?body.step:undefined,key:m.id+'/'+crypto.randomUUID()+'.'+ext}
  }
+ if(cmd==='attach')check(file)
  if(admin&&['create','save','attach'].includes(cmd)){
   const {brief,audience,solution,state,released}=cmd==='attach'?a:body
   check(brief&&typeof brief.title==='string'&&brief.title.trim()&&brief.title.length<=180&&typeof solution==='string')
@@ -113,7 +115,7 @@ export async function assignments(req,db,m){
   check(audience===null||Array.isArray(audience)&&audience.every(x=>typeof x==='string'))
   if(cmd!=='create')check(['draft','published','archived'].includes(state)&&typeof released==='boolean')
   const source=cmd==='create'&&body.copy?await rows(db.from('assignments').select('files').eq('id',body.copy).single()):a
-  const files=(source?.files||[]).filter(f=>f.key!==body.remove)
+  const files=(source?.files||[]).filter(f=>f.key!==body.remove&&!(file?.kit&&f.kit))
   if(file)files.push(file)
   check(files.length<=20)
   Object.assign(p,{brief,audience,solution,state,released,files})

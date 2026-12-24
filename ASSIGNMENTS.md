@@ -13,3 +13,11 @@ The original assignments migration must precede 20261214182654_guided_projects.s
 Run npm test, npm run build:private and psql -v ON_ERROR_STOP=1 -f supabase/tests/assignments.sql on the migrated database. The SQL fixtures roll back. Use Wrangler Pages to deploy dist-private to js-lab-private on main. Cloudflare Access remains mandatory. Exercise two separate enrolled accounts and verify upload/download bytes, resume, hidden phases and feedback before classroom rollout.
 
 20 project files maximum, 8 MiB per upload. Use PNG/JPEG for screenshots, ZIP for code and PDF for teaching materials. Downloads are binary attachments. Validation does not include malware scanning. Removed objects may be shared by copies and remain private. The list loads classroom history within the Supabase response row limit.
+
+## Starter kits
+
+No migration is needed. Build and deploy the private worker and client together. Each project generates a seven-file starter in the browser from its available steps. EduTrack uses its existing preview type and stable edu-0 through edu-18 identifiers. The first four tasks now guide inspection of supplied files. Progress continues to use assignment_work.
+
+Save a draft first. Open Upload or replace starter kit to select a ZIP or generate one from flat files. Inspect the manifest, download and review the files before saving. Use a custom ZIP for nested folders. Uploaded packages are static. Replace them when changing instructions or numbering. Keep solutions and locked phases out of all starter materials. Use Resources for screenshots, setup and tests. Custom packages are never executed in the dashboard. Removing the kit under Attachments restores automatic generation. Superseded objects remain in private storage because duplicates may still reference them.
+
+Choose Publish Assignment, select recipients or all students, then confirm publication. Only active eligible students see published assignments. Preview as student before publishing.

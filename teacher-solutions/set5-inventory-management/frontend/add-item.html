@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Item | Metro Supply Store</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Metro Supply Store</a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="index.html">Inventory</a></li>
+        <li><a href="add-item.html" aria-current="page">Add Item</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <h1>Add Inventory Item</h1>
+    <p class="lead">Add a new product to the store. Validated items are stored in MySQL (`inventory_db.items`).</p>
+    <form id="item-form" class="form-card" novalidate>
+      <div class="field">
+        <label for="item-name">Item Name</label>
+        <input id="item-name" name="item_name" type="text" required maxlength="120">
+        <p id="item-name-error" class="field-error"></p>
+      </div>
+      <div class="field">
+        <label for="quantity">Quantity (whole number greater than 0)</label>
+        <input id="quantity" name="quantity" type="text" inputmode="numeric" required>
+        <p id="quantity-error" class="field-error"></p>
+      </div>
+      <div class="field">
+        <label for="price">Unit Price (e.g. 12.50)</label>
+        <input id="price" name="price" type="text" inputmode="decimal" required>
+        <p id="price-error" class="field-error"></p>
+      </div>
+      <div class="field">
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" name="notes" rows="3" maxlength="300"></textarea>
+        <p id="notes-error" class="field-error"></p>
+      </div>
+      <button type="submit" id="save-item-btn" class="btn-primary">Add Item to Inventory</button>
+      <p id="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <footer>Metro Supply Store · Inventory Management</footer>
+</body>
+</html>

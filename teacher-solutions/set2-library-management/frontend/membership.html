@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Membership | City Central Library</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">City Central Library</a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="membership.html" aria-current="page">Membership</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <h1>Library Membership Registration</h1>
+    <p class="lead">Fill in your details below to apply for a library membership card.</p>
+    <form id="membership-form" class="form-card" novalidate>
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required maxlength="100">
+        <p id="name-error" class="field-error"></p>
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="150">
+        <p id="email-error" class="field-error"></p>
+      </div>
+      <div class="field">
+        <label for="phone">Phone Number (10 digits)</label>
+        <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required maxlength="15">
+        <p id="phone-error" class="field-error"></p>
+      </div>
+      <div class="field">
+        <label for="address">Residential Address</label>
+        <textarea id="address" name="address" rows="3" autocomplete="street-address" required maxlength="300"></textarea>
+        <p id="address-error" class="field-error"></p>
+      </div>
+      <button type="submit" id="register-btn" class="btn-primary">Register Membership</button>
+      <p id="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <footer>City Central Library · Community Knowledge Hub</footer>
+</body>
+</html>

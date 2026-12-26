@@ -1,0 +1,13 @@
+CREATE DATABASE IF NOT EXISTS school_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE school_db;
+
+CREATE TABLE IF NOT EXISTS admission_enquiries (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  student_name VARCHAR(100) NOT NULL,
+  parent_email VARCHAR(150) NOT NULL,
+  class_name VARCHAR(30) NOT NULL,
+  message TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

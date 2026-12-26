@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {unzipSync} from 'fflate'
 import {bundle,pack,setupFor,html,css} from './starter.mjs'
+import {isFullstackPreview} from './fullstackStarters.mjs'
 
 function inspect(bytes:Uint8Array){
  const names:string[]=[]
@@ -59,14 +60,22 @@ export function Kit({b,url}:{b:Record<string,any>,url?:string}){
   }catch{fail('Could not open the starter ZIP. Refresh and check your access or contact your teacher.')}
  }
  const edu=b.preview==='edutrack'
- return <article><h2>Get started</h2>
- <div className="aw-row"><button className="button primary" onClick={()=>read(false)}>Download Starter Kit</button>
- <button onClick={()=>listing?list(''):read(true)}>{listing?'Hide contents':'Preview ZIP contents'}</button></div>
+ const fullstack=isFullstackPreview(b.preview)
+ const generated=bundle(b).files
+ const previewHtml=edu
+  ? html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>').replace('<script src="script.js"></script>','')
+  : (generated['index.html']||generated['frontend/index.html']||'<p>Open starter files locally.</p>')
+      .replace(/<script[\s\S]*?<\/script>/gi,'')
+      .replace(/<link[^>]*rel=["']stylesheet["'][^>]*>/gi,generated['frontend/style.css']?'<style>'+generated['frontend/style.css']+'</style>':'')
+ return <article><h2>Get started{fullstack?' · Optional Starter Kit':''}</h2>
+ <p>{fullstack?'This starter ZIP contains only the folder skeleton, HTML stubs, TODO markers, and .env.example template (no solutions or passwords). You may also create these files manually from Phase 2 onward.':'Download the starter skeleton with commented TODO markers and follow one step at a time.'}</p>
+ <div className="aw-row"><button type="button" className="button primary" onClick={()=>read(false)}>Download Starter Kit</button>
+ <button type="button" onClick={()=>listing?list(''):read(true)}>{listing?'Hide contents':'Preview ZIP contents'}</button></div>
  {error&&<p role="alert">{error}</p>}{listing&&<pre>{listing}</pre>}
- <details><summary>Quick setup · VS Code + browser</summary><p>{b.setup}</p><ol>{setupFor(b).map(x=><li key={x}>{x}</li>)}</ol></details>
+ <details><summary>{fullstack?'Quick setup · VS Code + Node.js + MySQL':'Quick setup · VS Code + browser'}</summary><p>{b.setup}</p><ol>{setupFor(b).map(x=><li key={x}>{x}</li>)}</ol></details>
  <details><summary>Preview starter interface</summary>
- {/^https:\/\//i.test(b.startImage)?<img loading="lazy" referrerPolicy="no-referrer" alt="Starter interface" src={b.startImage}/>:url?<p>{b.startPreview||'Download and extract the ZIP to inspect this custom interface locally.'}</p>:<iframe sandbox="" title="Starter interface" srcDoc={edu?html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>').replace('<script src="script.js"></script>',''):bundle(b).files['index.html'].split('<script')[0].replace(/<link[^>]*>/,'')}/>}</details>
- <details><summary>View project requirements</summary><p>{b.objectives}</p><ol start={0}>{b.steps.filter((s:any)=>!s.extension).map((s:any)=><li key={s.id}>{s.build||s.title} · {s.expected}</li>)}</ol></details>
- <details><summary>Test cases</summary><p>{b.tests||bundle(b).files['TEST_CASES.md']}</p></details>
+ {/^https:\/\//i.test(b.startImage)?<img loading="lazy" referrerPolicy="no-referrer" alt="Starter interface" src={b.startImage}/>:url?<p>{b.startPreview||'Download and extract the ZIP to inspect this custom interface locally.'}</p>:<iframe sandbox="" title="Starter interface" srcDoc={previewHtml}/>}</details>
+ <details><summary>View project requirements</summary><p>{b.objectives}</p><ol start={fullstack?1:0}>{b.steps.filter((s:any)=>!s.extension).map((s:any)=><li key={s.id}>{s.build||s.title} · {s.expected}</li>)}</ol></details>
+ <details><summary>Test cases</summary><p>{b.tests||generated['TEST_CASES.md']}</p></details>
  </article>
 }

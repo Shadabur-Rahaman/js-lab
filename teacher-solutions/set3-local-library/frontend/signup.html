@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up | Neighborhood Local Library</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Neighborhood Local Library</a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="signup.html" aria-current="page">Sign Up</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <h1>Create Library Account</h1>
+    <p class="lead">Your password is salted and hashed on the server using bcrypt before saving to MySQL.</p>
+    <form id="signup-form" class="form-card" novalidate>
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required maxlength="100">
+        <p id="name-error" class="field-error"></p>
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="150">
+        <p id="email-error" class="field-error"></p>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <p id="password-hint" class="field-hint">At least 6 characters required (12+ characters recommended for real accounts).</p>
+        <div class="password-row">
+          <input id="password" name="password" type="password" autocomplete="new-password" aria-describedby="password-hint" required minlength="6" maxlength="72">
+          <button type="button" id="toggle-password" class="btn-secondary" aria-pressed="false">Show</button>
+        </div>
+        <p id="password-error" class="field-error"></p>
+      </div>
+      <button type="submit" id="register-btn" class="btn-primary">Register</button>
+      <p id="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <footer>Neighborhood Local Library</footer>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import {zipSync,strToU8} from 'fflate'
+import {isFullstackPreview,buildFullstackBundle} from './fullstackStarters.mjs'
 
 export const setup=[
  'Download the Starter Kit ZIP.', 'Extract the ZIP before editing.',
@@ -7,7 +8,18 @@ export const setup=[
  'Work through one step at a time.', 'Save, refresh and check the browser console.',
  'Mark the matching step complete in JS LAB.', 'ZIP your finished folder and submit it below.'
 ]
+export const fullstackSetup=[
+ 'Download and extract the optional Starter Kit ZIP (or create the folders yourself as taught in Phase 2).',
+ 'Open the extracted project folder in VS Code and read README.md to see what each file does.',
+ 'Complete Phase 2 (HTML), Phase 3 (CSS), and Phase 4 (JavaScript & DOM) inside frontend/ using Live Server.',
+ 'Install Node.js LTS and local MySQL Community Server 8.x (follow Phase 5 step-by-step instructions).',
+ 'Run database/schema.sql in MySQL Workbench or the MySQL CLI to create this project\'s own local database.',
+ 'Copy backend/.env.example to backend/.env, enter your local MySQL password, then run npm install and npm start inside backend/.',
+ 'Connect frontend/script.js to your local Express API with fetch() and run every test case in TEST_CASES.md.',
+ 'Remove backend/node_modules/ and exclude backend/.env before zipping your finished project for teacher review.'
+]
 export function setupFor(b){
+ if(isFullstackPreview(b.preview))return fullstackSetup
  return setup.map((x,i)=>i===5&&b.preview!=='edutrack'?'Find the first numbered TODO in the starter.':x)
 }
 const checks=[
@@ -145,6 +157,7 @@ button, input { padding: 8px; border-radius: 6px; }
   table { font-size: 12px; }
 }`
 export function bundle(b){
+ if(isFullstackPreview(b.preview))return buildFullstackBundle(b)
  const edu=b.preview==='edutrack', root=edu?'EduTrack-Starter':'Project-Starter'
  const steps=b.steps.filter(s=>!s.extension||s.unlocked)
  const title=(s,i)=>'TODO '+i+' · '+s.title

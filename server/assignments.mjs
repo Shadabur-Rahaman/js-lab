@@ -1,5 +1,6 @@
 import {AccessError,jsonBody} from './access.mjs'
 import {fileInfo,validateBytes} from '../supabase/functions/_shared/validation.mjs'
+import {FULLSTACK_V3_PROJECTS} from './v3/index.mjs'
 const bucket='jslab-projects'
 function check(ok){if(!ok)throw new AccessError('invalid_request',400)}
 async function rows(query){
@@ -82,8 +83,21 @@ export async function assignments(req,db,m){
   check(bytes.length===len)
   body=JSON.parse(decodeURIComponent(req.headers.get('x-project')||'{}'))
   name=body.filename
- }else body=await jsonBody(req,98304)
+ }else body=await jsonBody(req,262144)
  const {cmd,id,revision,version}=body
+ if(cmd==='seed_v3'){
+  if(!admin)throw new AccessError('forbidden')
+  const existing=await rows(db.from('assignments').select('id,brief'))
+  const titles=new Set(existing.map(x=>x?.brief?.title))
+  const created=[]
+  for(const project of FULLSTACK_V3_PROJECTS){
+   if(titles.has(project.brief.title))continue
+   const {data,error}=await db.rpc('project_command',{actor:m.id,cmd:'create',payload:{brief:project.brief,solution:project.solution,audience:[],files:[]}})
+   if(error)throw new AccessError('service_unavailable',503)
+   created.push(data)
+  }
+  return Response.json({id:created[0]||'',created,skipped:FULLSTACK_V3_PROJECTS.length-created.length})
+ }
  if(cmd==='list'){
   let q=db.from('assignments').select('*').order('created_at',{ascending:false})
   if(!admin)q=q.eq('state','published')

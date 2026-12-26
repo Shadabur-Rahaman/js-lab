@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory | Metro Supply Store</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Metro Supply Store</a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="index.html" aria-current="page">Inventory</a></li>
+        <li><a href="add-item.html">Add Item</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Store Inventory Dashboard</h1>
+        <p id="inventory-status" class="muted" role="status" aria-live="polite">Loading inventory...</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="refresh-btn" class="btn-secondary">Refresh</button>
+        <a class="btn-primary" href="add-item.html">Add New Item</a>
+      </div>
+    </div>
+    <section class="summary-grid" aria-label="Inventory summary">
+      <article class="stat-card"><span>Products Listed</span><strong id="stat-products">0</strong></article>
+      <article class="stat-card"><span>Total Units</span><strong id="stat-units">0</strong></article>
+      <article class="stat-card"><span>Inventory Value</span><strong id="stat-value">$0.00</strong></article>
+      <article class="stat-card"><span>Low Stock Alerts</span><strong id="stat-low">0</strong></article>
+    </section>
+    <div class="table-wrap">
+      <table id="inventory-table">
+        <caption>Current Store Product Inventory</caption>
+        <thead>
+          <tr>
+            <th scope="col">Item Name</th>
+            <th scope="col" class="num">Quantity</th>
+            <th scope="col" class="num">Unit Price</th>
+            <th scope="col" class="num">Line Value</th>
+            <th scope="col">Stock Status</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody id="inventory-body"></tbody>
+      </table>
+    </div>
+  </main>
+  <footer>Metro Supply Store · Inventory Management</footer>
+</body>
+</html>

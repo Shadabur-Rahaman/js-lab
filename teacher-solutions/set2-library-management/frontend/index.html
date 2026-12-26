@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | City Central Library</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">City Central Library</a>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="membership.html">Membership</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Open Mon–Sat · 9:00 AM to 7:00 PM</p>
+      <h1>City Central Library</h1>
+      <p class="lead">Browse our curated catalogue below and register for a free community library card.</p>
+      <a class="btn-primary" href="membership.html">Become a Member</a>
+    </section>
+    <section class="catalogue" aria-labelledby="catalogue-heading">
+      <div class="catalogue-head">
+        <h2 id="catalogue-heading">Book Catalogue</h2>
+        <p id="book-summary" class="muted"></p>
+      </div>
+      <div id="book-list" class="book-grid"></div>
+    </section>
+  </main>
+  <footer>City Central Library · Community Knowledge Hub</footer>
+</body>
+</html>

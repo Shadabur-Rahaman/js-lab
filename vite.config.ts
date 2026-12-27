@@ -30,6 +30,47 @@ const v3Worker = {
     }
   },
 };
+const sqlWorker = {
+  name: "sql-isolated-worker",
+  resolveId(id: string) {
+    if (id === "virtual:sql-worker-source") return "\0sql-worker";
+  },
+  load(this: any, id: string) {
+    if (id === "\0sql-worker") {
+      for (const file of ["src/sql/sqlWorker.mjs", "src/sql/engine.mjs"])
+        this.addWatchFile(resolve(file));
+      const output = buildSync({
+        entryPoints: ["src/sql/sqlWorker.mjs"],
+        bundle: true,
+        write: false,
+        format: "iife",
+        platform: "browser",
+        target: "es2022",
+        minify: true,
+      });
+      return "export default " + JSON.stringify(output.outputFiles[0].text);
+    }
+  },
+};
+function sqlAssets(): Plugin {
+  const wasmFile = "sql-assets/sql-wasm-browser.wasm";
+  const wasmBytes = readFileSync(resolve("node_modules/sql.js/dist/sql-wasm-browser.wasm"));
+  return {
+    name: "local-sql-assets",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const p = new URL(req.url || "/", "http://localhost").pathname.slice(1);
+        if (p !== wasmFile) return next();
+        res.setHeader("Content-Type", "application/wasm");
+        res.setHeader("Cache-Control", "public, max-age=3600");
+        res.end(wasmBytes);
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: wasmFile, source: wasmBytes });
+    },
+  };
+}
 function pdfAssets(): Plugin {
   const files = new Map<string, Buffer>();
   for (const folder of ["cmaps", "standard_fonts", "wasm"])
@@ -82,13 +123,14 @@ export default defineConfig({
     },
   },
   optimizeDeps: {entries:["index.html"]},
-  plugins: [react(), tailwindcss(), v3Worker, pdfAssets()],
+  plugins: [react(), tailwindcss(), v3Worker, sqlWorker, pdfAssets(), sqlAssets()],
   build: {
     rollupOptions: {
       output: {
         manualChunks: {
           "curriculum-v4": ["./src/v4/curriculum.ts"],
           "v3-worker": ["virtual:v3-worker-source"],
+          "sql-worker": ["virtual:sql-worker-source"],
           "react-vendor": ["react", "react-dom"],
           "motion-vendor": ["motion/react"],
           "editor-vendor": ["prismjs", "react-simple-code-editor"],
